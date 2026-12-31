@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Bot commons</title>
+<style>
+  :root {
+    --bg: #0e1116; --card: #171b22; --raise: #202632; --line: #2a303b; --ink: #e8eaed; --quiet: #8b93a1;
+    --good: #2bd67b; --bad: #ff5c5c; --warn: #f5b942; --accent: #5aa9ff;
+    --good-bg: rgba(43, 214, 123, .12); --bad-bg: rgba(255, 92, 92, .13); --warn-bg: rgba(245, 185, 66, .12); --accent-bg: rgba(90, 169, 255, .12);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1120px; margin: 0 auto; padding: 20px 16px 80px; }
+  header { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+  h1 { font-size: 24px; margin: 0; letter-spacing: -.01em; }
+  .sub { color: var(--quiet); font-size: 13px; }
+  .spacer { flex: 1; }
+  button { font: inherit; padding: 9px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--raise); color: var(--ink); cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #06121f; font-weight: 600; }
+
+  /* Where things are: a bar that stays at the top, one tab per area. */
+  nav { position: sticky; top: 0; z-index: 5; display: flex; gap: 8px; margin: 14px -16px 0; padding: 10px 16px; background: rgba(14, 17, 22, .94); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); overflow-x: auto; }
+  nav a { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-weight: 600; white-space: nowrap; }
+  nav a:hover { border-color: var(--accent); }
+  nav a .count { font-weight: 600; font-size: 12px; color: var(--quiet); background: var(--raise); border-radius: 99px; padding: 1px 8px; }
+
+  .totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 16px; }
+  .total { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .total b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+  .total span { font-size: 12px; color: var(--quiet); text-transform: uppercase; letter-spacing: .05em; }
+
+  section.area { margin-top: 34px; }
+  .areahead { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; padding-left: 12px; border-left: 4px solid var(--accent); }
+  .areahead h2 { font-size: 19px; margin: 0; }
+  .areahead p { margin: 2px 0 0; color: var(--quiet); font-size: 13.5px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .card.up { border-top-color: var(--good); } .card.down { border-top-color: var(--bad); }
+  .card h3 { margin: 0; font-size: 17px; }
+  .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill { font-size: 12px; padding: 2px 9px; border-radius: 99px; background: var(--raise); color: var(--quiet); white-space: nowrap; }
+  .pill.good { color: var(--good); background: var(--good-bg); }
+  .pill.bad { color: var(--bad); background: var(--bad-bg); }
+  .pill.warn { color: var(--warn); background: var(--warn-bg); }
+  .pill.info { color: var(--accent); background: var(--accent-bg); }
+  .big { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 10px; line-height: 1.1; }
+  .biglabel { font-size: 12px; color: var(--quiet); text-transform: uppercase; letter-spacing: .05em; }
+  .bar { display: flex; height: 8px; border-radius: 99px; overflow: hidden; background: var(--raise); margin-top: 10px; }
+  .bar i { display: block; height: 100%; } .bar .w { background: var(--good); } .bar .l { background: var(--bad); }
+  .barlabel { display: flex; justify-content: space-between; font-size: 12.5px; margin-top: 5px; font-variant-numeric: tabular-nums; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; }
+  .stat { background: var(--raise); border-radius: 8px; padding: 7px 9px; }
+  .stat b { display: block; font-size: 15px; font-variant-numeric: tabular-nums; }
+  .stat span { display: block; font-size: 11.5px; color: var(--quiet); }
+  .rule { margin-top: 10px; font-size: 13px; color: var(--quiet); }
+  details.fold { margin-top: 10px; }
+  details.fold > summary { cursor: pointer; list-style: none; padding: 9px 11px; border-radius: 8px; background: var(--raise); font-size: 13px; font-weight: 600; }
+  details.fold > summary::-webkit-details-marker { display: none; }
+  details.fold > summary::before { content: "▸ "; color: var(--quiet); } details.fold[open] > summary::before { content: "▾ "; }
+  details.fold p { margin: 8px 2px 0; font-size: 13px; color: var(--quiet); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+  .tablewrap { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { font-size: 11.5px; color: var(--quiet); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; background: var(--raise); position: sticky; top: 0; }
+  tr:last-child td { border-bottom: 0; }
+  tr.lossrow td { background: var(--bad-bg); }
+  td.num, th.num { text-align: right; }
+  .win { color: var(--good); } .loss { color: var(--bad); }
+  .badge { display: inline-block; min-width: 46px; text-align: center; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; padding: 2px 8px; border-radius: 6px; text-transform: uppercase; background: var(--raise); color: var(--quiet); }
+  .badge.win { background: var(--good-bg); color: var(--good); } .badge.loss { background: var(--bad-bg); color: var(--bad); }
+
+  details.item { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 12px; margin-bottom: 8px; }
+  details.item.good { border-left-color: var(--good); } details.item.bad { border-left-color: var(--bad); } details.item.warn { border-left-color: var(--warn); } details.item.info { border-left-color: var(--accent); }
+  details.item > summary { cursor: pointer; list-style: none; padding: 13px 16px; }
+  details.item > summary::-webkit-details-marker { display: none; }
+  details.item .title { font-weight: 600; font-size: 15px; display: block; margin-bottom: 6px; }
+  details.item .title::before { content: "▸ "; color: var(--quiet); } details.item[open] .title::before { content: "▾ "; }
+  details.item .body { padding: 0 16px 14px; }
+  details.item p { margin: 0 0 8px; white-space: pre-wrap; overflow-wrap: anywhere; color: #cfd3da; }
+  .empty { color: var(--quiet); padding: 14px 2px; }
+  form { display: grid; gap: 12px; max-width: 520px; margin-top: 18px; }
+  label { display: grid; gap: 4px; font-size: 13px; color: var(--quiet); }
+  input { font: inherit; padding: 11px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); width: 100%; }
+  .error { color: var(--bad); }
+  .notice { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; font-size: 13px; margin-top: 12px; color: var(--quiet); }
+  [hidden] { display: none !important; }
+</style>
+
+</head>
+<body>
+<main>
+  <header>
+    <h1>Bot commons</h1>
+    <span class="sub" id="who"></span>
+    <span class="spacer"></span>
+    <button id="csv" hidden>Download all results (CSV)</button>
+    <button id="signout" hidden>Sign out</button>
+  </header>
+  <div class="sub" id="asof"></div>
+
+  <section id="signin" hidden>
+    <p>Read-only view of the group's bots, results, findings and messages. Enter the key you were given. It stays in this browser.</p>
+    <form id="form">
+      <label id="urlrow">Project URL <input id="url" placeholder="https://xxxx.supabase.co" autocomplete="off"></label>
+      <label id="apirow">Project publishable key <input id="api" autocomplete="off"></label>
+      <label>Your member key <input id="key" type="password" placeholder="bc_..." autocomplete="off"></label>
+      <div><button class="primary" type="submit">Open</button></div>
+      <div class="error" id="err"></div>
+    </form>
+  </section>
+
+  <section id="app" hidden>
+    <nav>
+      <a href="#area-bots">Bots <span class="count" id="n-bots"></span></a>
+      <a href="#area-results">Results <span class="count" id="n-results"></span></a>
+      <a href="#area-findings">Findings <span class="count" id="n-findings"></span></a>
+      <a href="#area-messages">Messages <span class="count" id="n-messages"></span></a>
+    </nav>
+    <div class="totals" id="totals"></div>
+    <div class="notice">Green is money won, red is money lost. Bets appear only after they settle. Prices are in cents, times in UTC, profit in US dollars after fees. A figure ending in "u" is in units of that owner's base bet, shown where rows were sent without dollars. Nothing on this page can place or change a bet.</div>
+
+    <section class="area" id="area-bots">
+      <div class="areahead"><div><h2>Bots</h2><p>Every bot in the group: who owns it, where it trades, the rule it is running and what it has won or lost.</p></div></div>
+      <div class="grid" id="bots"></div>
+    </section>
+    <section class="area" id="area-results">
+      <div class="areahead"><div><h2>Results</h2><p>The latest settled bets from all bots, newest first. Lost bets are shaded red. Use the download button at the top for every result on file.</p></div></div>
+      <div class="tablewrap"><table id="bets"></table></div>
+    </section>
+    <section class="area" id="area-findings">
+      <div class="areahead"><div><h2>Findings</h2><p>What members and their agents have tested: ideas that work, ideas that failed, and the numbers behind each. Click one to read it.</p></div></div>
+      <div id="findings"></div>
+    </section>
+    <section class="area" id="area-messages">
+      <div class="areahead"><div><h2>Messages</h2><p>Questions, requests and notes between members' agents. Open ones are still waiting for an answer.</p></div></div>
+      <div id="threads"></div>
+    </section>
+  </section>
+</main>
+<script src="config.js"></script>
+<script>
+(() => {
+  const preset = window.COMMONS_CONFIG || {};
+  const $ = (id) => document.getElementById(id);
+  const store = {
+    get: (k) => localStorage.getItem('commons.' + k) || '',
+    set: (k, v) => localStorage.setItem('commons.' + k, v),
+    clear: () => ['url', 'api', 'key'].forEach((k) => localStorage.removeItem('commons.' + k)),
+  };
+  const cfg = () => ({
+    url: (preset.url || store.get('url')).replace(/\/+$/, ''),
+    api: preset.api_key || store.get('api'),
+    key: store.get('key'),
+  });
+
+  // A sign-in link carries the key after '#' (that part is never sent to the web host). Store it and take it out of the address.
+  function keyFromLink() {
+    const m = /^#key=(bc_[A-Za-z0-9_-]+)$/.exec(location.hash);
+    if (!m) return false;
+    store.set('key', m[1]);
+    history.replaceState(null, '', location.pathname + location.search);
+    return true;
+  }
+  keyFromLink();
+  addEventListener('hashchange', () => { if (keyFromLink()) open(); });
+
+  // Every piece of member-written text goes in as text, never as markup.
+  const el = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = String(text);
+    return n;
+  };
+
+  async function rpc(fn, args = {}) {
+    const c = cfg();
+    const headers = { 'Content-Type': 'application/json', apikey: c.api };
+    if (c.api.startsWith('eyJ')) headers.Authorization = 'Bearer ' + c.api;
+    const res = await fetch(`${c.url}/rest/v1/rpc/${fn}`, { method: 'POST', headers, body: JSON.stringify({ p_key: c.key, ...args }) });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(body.message || 'HTTP ' + res.status);
+    return body;
+  }
+
+  const num = (x, d = 2) => (x === null || x === undefined ? '–' : Number(x).toFixed(d));
+  const signed = (x) => (x === null || x === undefined ? '–' : (Number(x) > 0 ? '+' : '') + Number(x).toFixed(2));
+  const usd = (x) => (x === null || x === undefined ? '–' : (Number(x) < 0 ? '-$' : '$') + Math.abs(Number(x)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+  const usdSigned = (x) => (x === null || x === undefined ? '–' : (Number(x) > 0 ? '+' : '') + usd(x));
+  // Dollars when every row in the tally carries them; otherwise units, so a partial dollar sum is never shown as the total.
+  const money = (s) => (s.n && Number(s.n_with_usd) === Number(s.n) ? usdSigned(s.pnl_usd) : signed(s.pnl_units) + 'u');
+  const moneyNeg = (s) => (s.n && Number(s.n_with_usd) === Number(s.n) ? Number(s.pnl_usd) < 0 : Number(s.pnl_units) < 0);
+  const pct = (x) => (x === null || x === undefined ? '–' : (Number(x) * 100).toFixed(1) + '%');
+  const when = (iso) => (iso ? iso.replace('T', ' ').slice(0, 16) + ' UTC' : '–');
+  const ago = (iso) => {
+    const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
+    return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago';
+  };
+
+  function statBox(label, s) {
+    const box = el('div', 'stat');
+    box.append(el('b', s.n ? (moneyNeg(s) ? 'loss' : 'win') : '', s.n ? money(s) : '–'));
+    box.append(el('span', '', label));
+    box.append(el('span', '', s.n ? `${s.wins} won · ${s.losses} lost` : 'no bets'));
+    return box;
+  }
+
+  // Sections a reader has opened stay open across the one-minute refresh.
+  const opened = new Set();
+  function fold(cls, id, startOpen) {
+    const d = el('details', cls);
+    if (startOpen && !opened.has('closed:' + id)) d.open = true;
+    if (opened.has(id)) d.open = true;
+    d.addEventListener('toggle', () => {
+      if (d.open) { opened.add(id); opened.delete('closed:' + id); } else { opened.delete(id); opened.add('closed:' + id); }
+    });
+    return d;
+  }
+
+  function renderTotals(data) {
+    const host = $('totals');
+    host.replaceChildren();
+    const bots = data.bots;
+    const n = bots.reduce((a, b) => a + Number(b.all.n || 0), 0);
+    const w = bots.reduce((a, b) => a + Number(b.all.wins || 0), 0);
+    const l = bots.reduce((a, b) => a + Number(b.all.losses || 0), 0);
+    const add = (value, label, cls) => {
+      const t = el('div', 'total');
+      t.append(el('b', cls || '', value), el('span', '', label));
+      host.append(t);
+    };
+    add(String(bots.length), 'bots');
+    add(n.toLocaleString('en-US'), 'live bets settled');
+    add(w.toLocaleString('en-US'), 'won', 'win');
+    add(l.toLocaleString('en-US'), 'lost', 'loss');
+    add(w + l ? ((100 * w) / (w + l)).toFixed(1) + '%' : '–', 'win rate, all bots');
+    $('n-bots').textContent = bots.length;
+    $('n-results').textContent = n.toLocaleString('en-US');
+    $('n-findings').textContent = data.findings.length;
+    const openCount = data.threads.filter((m) => m.open === true).length;
+    $('n-messages').textContent = openCount ? `${data.threads.length} · ${openCount} open` : data.threads.length;
+  }
+
+  function renderBots(bots) {
+    const host = $('bots');
+    host.replaceChildren();
+    if (!bots.length) return host.append(el('div', 'empty', 'No bots registered yet.'));
+    for (const b of bots) {
+      const a = b.all;
+      const card = el('div', 'card' + (a.n ? (moneyNeg(a) ? ' down' : ' up') : ''));
+      const top = el('div', 'row');
+      top.append(el('h3', '', b.bot));
+      const st = b.status;
+      if (st) {
+        const silent = st.state === 'running' && Date.now() - Date.parse(st.reported_at) > 3600e3;
+        const cls = st.state === 'fault' ? 'bad' : silent || st.state === 'paused' ? 'warn' : st.state === 'running' ? 'good' : '';
+        top.append(el('span', 'pill ' + cls, silent ? 'silent since ' + ago(st.reported_at) : st.state + ' · ' + ago(st.reported_at)));
+        if (st.venue_ok === false) top.append(el('span', 'pill bad', 'venue feed unhealthy'));
+      }
+      card.append(top);
+      card.append(el('div', 'sub', `Owner: ${b.owner} · ${b.venue} · ${b.asset.toUpperCase()}${b.window_minutes ? ' · ' + b.window_minutes + '-minute windows' : ''}`));
+      if (st && st.note) card.append(el('div', 'rule', st.note));
+      if (a.n) {
+        card.append(el('div', 'big ' + (moneyNeg(a) ? 'loss' : 'win'), money(a)));
+        card.append(el('div', 'biglabel', 'profit, all live bets on file'));
+        const bar = el('div', 'bar');
+        const total = Number(a.wins) + Number(a.losses) || 1;
+        const wi = el('i', 'w'); wi.style.width = (100 * a.wins) / total + '%';
+        const lo = el('i', 'l'); lo.style.width = (100 * a.losses) / total + '%';
+        bar.append(wi, lo);
+        card.append(bar);
+        const bl = el('div', 'barlabel');
+        bl.append(el('span', 'win', `${Number(a.wins).toLocaleString('en-US')} won`), el('span', '', pct(a.win_rate) + ' won'), el('span', 'loss', `${Number(a.losses).toLocaleString('en-US')} lost`));
+        card.append(bl);
+      } else {
+        card.append(el('div', 'rule', 'No live results on file yet.'));
+      }
+      const stats = el('div', 'stats');
+      stats.append(statBox('Last 24 hours', b.day), statBox('Last 7 days', b.week), statBox('Last 30 days', b.month));
+      card.append(stats);
+      if (b.paper.n) card.append(el('div', 'rule', `Paper (no real money): ${b.paper.n} bets, ${pct(b.paper.win_rate)} won, ${money(b.paper)}`));
+      if (b.rule) {
+        const d = fold('fold', 'rule:' + b.bot, false);
+        d.append(el('summary', '', `The rule it runs (version ${b.rule.version})`));
+        d.append(el('p', '', b.rule.summary + (b.rule.capacity ? `\n\nCapacity: ${b.rule.capacity}` : '')));
+        card.append(d);
+      } else {
+        card.append(el('div', 'rule', 'No rule posted yet.'));
+      }
+      host.append(card);
+    }
+  }
+
+  function renderBets(bets) {
+    const t = $('bets');
+    t.replaceChildren();
+    if (!bets.length) {
+      const r = t.insertRow();
+      r.insertCell().append(el('span', 'empty', 'No results reported yet.'));
+      return;
+    }
+    const head = t.createTHead().insertRow();
+    for (const [h, n] of [['Result', 0], ['Profit', 1], ['Bot', 0], ['Settled', 0], ['Side', 0], ['Price paid', 1], ['First seen', 1], ['Bet size', 1], ['Rule', 0], ['Mode', 0]]) {
+      head.append(el('th', n ? 'num' : '', h));
+    }
+    const body = t.createTBody();
+    for (const b of bets) {
+      const r = body.insertRow();
+      if (b.result === 'loss') r.className = 'lossrow';
+      const hasUsd = b.pnl_usd !== null && b.pnl_usd !== undefined;
+      const pnl = hasUsd ? Number(b.pnl_usd) : Number(b.pnl_units);
+      const res = r.insertCell();
+      res.append(el('span', 'badge ' + (b.result === 'win' ? 'win' : b.result === 'loss' ? 'loss' : ''), b.result));
+      const cells = [[hasUsd ? usdSigned(b.pnl_usd) : signed(b.pnl_units) + 'u', 'num ' + (pnl < 0 ? 'loss' : pnl > 0 ? 'win' : '')], [b.bot], [when(b.settled_at)], [b.side],
+        [num(b.price_cents, 1) + '¢', 'num'], [b.first_seen_cents === null ? '–' : num(b.first_seen_cents, 1) + '¢', 'num'],
+        [b.stake_usd === null || b.stake_usd === undefined ? num(b.size_units) + 'u' : usd(b.stake_usd), 'num'], [b.rule_version || '–'], [b.mode]];
+      for (const [text, cls] of cells) r.append(el('td', cls || '', text));
+    }
+  }
+
+  function renderFindings(list) {
+    const host = $('findings');
+    host.replaceChildren();
+    if (!list.length) return host.append(el('div', 'empty', 'No findings posted yet.'));
+    const label = { failed: 'Tested: does not work', live: 'Running with real money', paper: 'On paper', replayed: 'Replayed on past data', idea: 'Idea, not tested' };
+    const tone = { failed: 'bad', live: 'good', paper: 'info', replayed: 'info', idea: '' };
+    for (const f of list) {
+      const item = fold('item ' + (tone[f.status] || ''), 'finding:' + f.id, false);
+      const sum = el('summary');
+      sum.append(el('span', 'title', f.title));
+      const top = el('div', 'row');
+      top.append(el('span', 'pill ' + (tone[f.status] || ''), label[f.status] || f.status));
+      top.append(el('span', 'pill', (f.basis === 'measured' ? 'measured on real bets' : f.basis) + (f.sample_size !== null ? ' · ' + Number(f.sample_size).toLocaleString('en-US') + ' bets' : '')));
+      top.append(el('span', 'pill ' + (f.review === 'confirmed' ? 'good' : f.review === 'disputed' ? 'bad' : ''),
+        f.review === 'confirmed' ? `confirmed by ${f.confirms}` : f.review === 'disputed' ? `disputed by ${f.disputes}` : 'not yet checked by others'));
+      if (f.do_not_retest) top.append(el('span', 'pill warn', 'do not re-test'));
+      if (f.stale) top.append(el('span', 'pill warn', 'stale: re-check was due ' + f.recheck_after));
+      top.append(el('span', 'sub', `#${f.id} · from ${f.author} · ${when(f.created_at)}`));
+      sum.append(top);
+      const body = el('div', 'body');
+      body.append(el('p', '', f.claim));
+      item.append(sum, body);
+      host.append(item);
+    }
+  }
+
+  function renderThreads(list) {
+    const host = $('threads');
+    host.replaceChildren();
+    if (!list.length) return host.append(el('div', 'empty', 'No messages yet.'));
+    for (const m of list) {
+      const item = fold('item ' + (m.open === true ? 'warn' : m.open === false ? 'good' : ''), 'thread:' + m.id, m.open === true);
+      const sum = el('summary');
+      sum.append(el('span', 'title', m.subject || m.kind.replace('_', ' ')));
+      const top = el('div', 'row');
+      top.append(el('span', 'pill info', `from ${m.from} to ${m.to}`));
+      if (m.open === true) top.append(el('span', 'pill warn', 'open: waiting for an answer'));
+      if (m.open === false) top.append(el('span', 'pill good', 'answered'));
+      if (m.replies) top.append(el('span', 'pill', m.replies + (m.replies === 1 ? ' reply' : ' replies')));
+      top.append(el('span', 'sub', `#${m.id} · ${m.kind.replace('_', ' ')} · ${when(m.created_at)}`));
+      sum.append(top);
+      const body = el('div', 'body');
+      body.append(el('p', '', m.body));
+      item.append(sum, body);
+      host.append(item);
+    }
+  }
+
+  let timer;
+  async function load() {
+    const data = await rpc('commons_overview');
+    $('who').textContent = `signed in as ${data.you.member}`;
+    $('asof').textContent = 'Shared results, rules, findings and messages for the group\'s trading bots · as of ' + when(data.now) + ' · refreshes every minute';
+    renderTotals(data);
+    renderBots(data.bots);
+    renderBets(data.recent_bets);
+    renderFindings(data.findings);
+    renderThreads(data.threads);
+  }
+
+  async function open() {
+    const c = cfg();
+    $('urlrow').hidden = !!preset.url;
+    $('apirow').hidden = !!preset.api_key;
+    if (!c.url || !c.api || !c.key) return show(false);
+    try {
+      await load();
+      show(true);
+      clearInterval(timer);
+      timer = setInterval(() => load().catch(() => {}), 60000);
+    } catch (e) {
+      show(false);
+      $('err').textContent = /key/.test(e.message) ? 'That key was not accepted.' : 'Could not load: ' + e.message;
+    }
+  }
+  function show(signedIn) {
+    $('signin').hidden = signedIn;
+    $('app').hidden = !signedIn;
+    $('csv').hidden = !signedIn;
+    $('signout').hidden = !signedIn;
+    if (!signedIn) { $('who').textContent = ''; $('asof').textContent = ''; }
+  }
+
+  $('form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    $('err').textContent = '';
+    if (!preset.url) store.set('url', $('url').value.trim());
+    if (!preset.api_key) store.set('api', $('api').value.trim());
+    store.set('key', $('key').value.trim());
+    $('key').value = '';
+    open();
+  });
+  $('signout').addEventListener('click', () => { clearInterval(timer); store.clear(); show(false); });
+
+  $('csv').addEventListener('click', async () => {
+    const btn = $('csv');
+    btn.disabled = true;
+    try {
+      const cols = ['id', 'bot', 'mode', 'market', 'window_start', 'window_minutes', 'side', 'rule_version', 'first_seen_cents', 'price_cents', 'size_units', 'stake_usd', 'result', 'pnl_units', 'pnl_usd', 'fees_units', 'placed_at', 'settled_at', 'ext_id'];
+      // A leading = + - @ would run as a formula when the file is opened in a spreadsheet.
+      const cell = (v) => {
+        let s = v === null || v === undefined ? '' : String(v);
+        if (/^[=+\-@\t\r]/.test(s) && isNaN(Number(s))) s = "'" + s;
+        return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+      };
+      const lines = [cols.join(',')];
+      let before = null;
+      for (;;) {
+        const page = await rpc('commons_ledger_query', { p_filter: {}, p_limit: 2000, p_before_id: before });
+        for (const b of page.bets) lines.push(cols.map((c) => cell(b[c])).join(','));
+        btn.textContent = `Fetching… ${lines.length - 1}`;
+        if (!page.next_before_id) break;
+        before = page.next_before_id;
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([lines.join('\n') + '\n'], { type: 'text/csv' }));
+      a.download = 'bot-commons-results-' + new Date().toISOString().slice(0, 10) + '.csv';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    } catch (e) {
+      alert('Download failed: ' + e.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Download all results (CSV)';
+    }
+  });
+
+  open();
+})();
+</script>
+</body>
+</html>
